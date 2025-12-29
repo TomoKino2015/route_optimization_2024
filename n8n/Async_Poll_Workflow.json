@@ -1,0 +1,73 @@
+{
+  "name": "GoogleMaps Polling (Async)",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "poll-status",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        820,
+        340
+      ],
+      "id": "poll-webhook",
+      "name": "Webhook Poll"
+    },
+    {
+      "parameters": {
+        "jsCode": "// PLACEHOLDER: Fetch Job Status from Database\n// Input: $json.query.jobId\n// Logic: \n//   const row = await db.find(jobId);\n//   if (!row) return { status: 'failed', error: 'Job not found' };\n//   if (row.status === 'completed') return { status: 'completed', result: row.result };\n//   return { status: 'processing' };\n\n// MOCK RESPONSE for demonstration (since no DB is connected)\nreturn { \n  json: { \n    status: \"processing\", \n    message: \"This is a mock response. You need to connect a real DB node here.\" \n  } \n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1040,
+        340
+      ],
+      "id": "db-fetch-node",
+      "name": "DB: Fetch Status"
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify($json) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.1,
+      "position": [
+        1260,
+        340
+      ],
+      "id": "respond-poll-node",
+      "name": "Respond to Poll"
+    }
+  ],
+  "connections": {
+    "Webhook Poll": {
+      "main": [
+        [
+          {
+            "node": "DB: Fetch Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DB: Fetch Status": {
+      "main": [
+        [
+          {
+            "node": "Respond to Poll",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}
+

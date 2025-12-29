@@ -1,0 +1,18 @@
+{
+  "name": "route_optimization_2024",
+  "version": "1.0.0",
+  "description": "Prototype UI for selecting rental properties and viewing a placeholder optimized visit plan.",
+  "main": "scripts/dev-server.js",
+  "scripts": {
+    "dev": "node scripts/dev-server.js",
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "keywords": [
+    "route",
+    "real-estate",
+    "prototype"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs"
+}

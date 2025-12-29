@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Property Route Planner</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="page">
+      <header class="hero">
+        <p class="hero__eyebrow">Route optimization • demo</p>
+        <h1>Line up the rentals you want to tour</h1>
+        <p class="hero__subtitle">
+          Tick the homes you are curious about, then send them to receive a placeholder itinerary for the most
+          efficient drive-by.
+        </p>
+      </header>
+
+      <section class="properties">
+        <div class="properties__header">
+          <h2>出発駅 / Home Location</h2>
+          <p class="properties__count">3つのデフォルト駅から選択、またはカスタム入力</p>
+        </div>
+        <div class="home-input-container">
+          <div class="station-selector">
+            <label class="station-option">
+              <input type="radio" name="home-station" value="koenji" checked />
+              <div class="station-card">
+                <div class="station-lines">
+                  <span class="line-badge jr">JR</span>
+                  <span class="line-badge chuo">中央線</span>
+                  <span class="line-badge sobu">総武線</span>
+                </div>
+                <h3>高円寺駅</h3>
+                <p>Koenji Station</p>
+                <small>※土日は中央線快速が通過</small>
+              </div>
+            </label>
+            <label class="station-option">
+              <input type="radio" name="home-station" value="shin-koenji" />
+              <div class="station-card">
+                <div class="station-lines">
+                  <span class="line-badge marunouchi">丸ノ内線</span>
+                </div>
+                <h3>新高円寺駅</h3>
+                <p>Shin-Koenji Station</p>
+                <small>東京メトロ丸ノ内線</small>
+              </div>
+            </label>
+            <label class="station-option">
+              <input type="radio" name="home-station" value="eifukucho" />
+              <div class="station-card">
+                <div class="station-lines">
+                  <span class="line-badge inokashira">井の頭線</span>
+                </div>
+                <h3>永福町駅</h3>
+                <p>Eifukucho Station</p>
+                <small>京王井の頭線</small>
+              </div>
+            </label>
+            <label class="station-option">
+              <input type="radio" name="home-station" value="custom" />
+              <div class="station-card custom-station">
+                <div class="station-lines">
+                  <span class="line-badge custom">カスタム</span>
+                </div>
+                <h3>その他の場所</h3>
+                <p>Custom Location</p>
+                <small>任意の住所を入力</small>
+              </div>
+            </label>
+          </div>
+          <div class="custom-input-wrapper" id="custom-input-wrapper" style="display: none;">
+            <input type="text" id="home-location" class="text-input" placeholder="住所または駅名を入力 (例: 渋谷駅)" />
+          </div>
+          <input type="hidden" id="selected-home-address" />
+        </div>
+
+        <div class="properties__header">
+          <h2>出発日時 / First Viewing Time</h2>
+          <p class="properties__count">1件目のお部屋の内覧開始予定時刻を選んでください。</p>
+        </div>
+        <div class="viewing-time-container">
+          <label for="viewing-start-time" class="viewing-time-label">内覧開始時刻</label>
+          <input type="datetime-local" id="viewing-start-time" class="viewing-time-input" />
+        </div>
+
+        <div class="properties__header">
+          <h2>Paste Properties</h2>
+          <p class="properties__count">Add properties by pasting text</p>
+        </div>
+        <div class="paste-container">
+          <textarea id="paste-properties" class="paste-textarea" placeholder="Paste property information here (e.g., from your property management system)..."></textarea>
+          <button class="secondary" id="parse-btn">Add Pasted Properties</button>
+        </div>
+        <div class="pasted-properties-grid" id="pasted-property-grid" aria-live="polite"></div>
+
+        <div class="properties__header">
+          <h2>Available properties</h2>
+          <p class="properties__count">24 curated options</p>
+        </div>
+        <div class="properties__grid" id="property-grid" aria-live="polite"></div>
+      </section>
+
+      <section class="actions">
+        <button class="primary" id="send-btn" disabled>Send selection</button>
+        <p class="hint">Add at least one property to enable the send button.</p>
+      </section>
+
+      <section class="summary">
+        <div class="summary__header">
+          <h2>内覧ルート案</h2>
+          <span class="badge">Live</span>
+          <button class="copy-btn" id="copy-itinerary-btn" disabled title="旅程表をコピー">コピー</button>
+        </div>
+        <div class="summary__output" id="schedule-output">
+          <p>We will display the webhook response from the optimizer once you tap Send.</p>
+        </div>
+      </section>
+    </main>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

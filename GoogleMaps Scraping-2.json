@@ -1,0 +1,512 @@
+{
+  "name": "GoogleMaps Scraping (Optimized)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "768d6c53-8d3c-4d4a-9f0c-aad877fb2091",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -2528,
+        3376
+      ],
+      "id": "73b37ee6-5d09-4c11-bf81-308da6d483b4",
+      "name": "Webhook",
+      "webhookId": "768d6c53-8d3c-4d4a-9f0c-aad877fb2091"
+    },
+    {
+      "parameters": {
+        "resource": "window",
+        "operation": "load",
+        "sessionId": "={{ $('Create a session3').item.json.sessionId }}",
+        "windowId": "={{ $('Create a window3').item.json.windowId }}",
+        "url": "={{ $('Code in JavaScript7').item.json.url }}",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.airtop",
+      "typeVersion": 1,
+      "position": [
+        -912,
+        3392
+      ],
+      "id": "d780c2fb-8e65-414a-ba2a-9360f556b3cd",
+      "name": "Load a page4",
+      "credentials": {
+        "airtopApi": {
+          "id": "7rdiPzeHznGtRD73",
+          "name": "Airtop ta2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "extraction",
+        "operation": "scrape",
+        "sessionId": "={{ $('Create a window3').item.json.sessionId }}",
+        "windowId": "={{ $('Create a window3').item.json.windowId }}"
+      },
+      "type": "n8n-nodes-base.airtop",
+      "typeVersion": 1,
+      "position": [
+        -688,
+        3392
+      ],
+      "id": "57d2521f-fe08-4a93-a320-11a9085e5a74",
+      "name": "Smart scrape page4",
+      "credentials": {
+        "airtopApi": {
+          "id": "7rdiPzeHznGtRD73",
+          "name": "Airtop ta2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "a5710388-6713-44da-a77d-93086f1e626d",
+              "name": "google_maps_route_output",
+              "value": "={{ $json.snippet }}",
+              "type": "string"
+            },
+            {
+              "id": "9a735dd0-20b3-4f9e-95ab-0a049cbf8cd8",
+              "name": "route_info",
+              "value": "={{ $('Loop Over Items3').item.json.route_info }}",
+              "type": "string"
+            },
+            {
+              "id": "69f57b22-94d7-4d5c-9a85-26ad7e5fe173",
+              "name": "session_id_log",
+              "value": "={{ $('Smart scrape page4').item.json.sessionId }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -416,
+        3392
+      ],
+      "id": "eebbb5d1-ad1f-4ab1-b309-f2b42f09867a",
+      "name": "Edit Fields3"
+    },
+    {
+      "parameters": {
+        "amount": 1
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -800,
+        3392
+      ],
+      "id": "250f94fd-0741-4ca2-bcec-519c6fa839e5",
+      "name": "Wait4",
+      "webhookId": "1db2cb15-9f32-4402-991b-e11cb3d44b6a"
+    },
+    {
+      "parameters": {
+        "jsCode": "// OPTIMIZED: Faster extraction with better regex\nconst raw = $('Smart scrape page4')?.first()?.json?.data?.modelResponse?.scrapedContent?.text || $json.text || \"\";\n\n// Single-pass cleanup\nlet t = String(raw)\n  .replace(/!\\[[^\\]]*]\\([^)]*\\)|\\[[^\\]]*]\\([^)]*\\)|https?:\\/\\/\\S+|[\\uE000-\\uF8FF]/g, \" \")\n  .replace(/\\s+/g, \" \")\n  .trim();\n\n// Find start position\nlet start = t.search(/\\bBest\\b/i);\nif (start < 0) start = t.search(/(\\d+h\\s*)?\\d+\\s*min/i);\nif (start < 0) start = 0;\n\nconst core = t.slice(start, start + 1200);\nconst snippet = core.slice(0, 500).trim();\n\nreturn [{ json: { snippet, important: snippet } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -544,
+        3392
+      ],
+      "id": "4740213d-b298-4082-8e71-83a64fa7ffed",
+      "name": "Code in JavaScript6"
+    },
+    {
+      "parameters": {
+        "options": {
+          "batchSize": 5
+        }
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -1184,
+        3376
+      ],
+      "id": "132f94cd-d925-4ea0-90a7-a0d24d772245",
+      "name": "Loop Over Items3"
+    },
+    {
+      "parameters": {
+        "aggregate": "aggregateAllItemData",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        -944,
+        3264
+      ],
+      "id": "f2f5c003-ef3f-4a76-9cc5-87e986da6d4b",
+      "name": "Aggregate3"
+    },
+    {
+      "parameters": {
+        "timeoutMinutes": 1,
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.airtop",
+      "typeVersion": 1,
+      "position": [
+        -1808,
+        3376
+      ],
+      "id": "aa8cc61a-1495-4cc7-867d-cc023aa1ca50",
+      "name": "Create a session3",
+      "credentials": {
+        "airtopApi": {
+          "id": "7rdiPzeHznGtRD73",
+          "name": "Airtop ta2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "window",
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.airtop",
+      "typeVersion": 1,
+      "position": [
+        -1696,
+        3376
+      ],
+      "id": "6e2e7b17-9d4c-45ba-b72c-f86f66d03add",
+      "name": "Create a window3",
+      "credentials": {
+        "airtopApi": {
+          "id": "7rdiPzeHznGtRD73",
+          "name": "Airtop ta2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// OPTIMIZED: Pre-filter invalid URLs before loop\nconst aiOutput = $('AI Agent4').first().json.output;\nconst urlRegex = /https?:\\/\\/[^\\s\"']+/i;\nconst out = [];\nlet idx = 0;\nconst MAX_SLOTS = 30;\n\nfor (let i = 1; i <= MAX_SLOTS; i++) {\n  const url = aiOutput[`url_route${i}`];\n  if (!url || !urlRegex.test(url)) continue;\n  \n  out.push({\n    json: {\n      url,\n      route_info: String(aiOutput[`route_info${i}`] ?? \"\").trim(),\n      property: String(aiOutput[`property${i}`] ?? \"\").trim(),\n      route_index: idx++,\n      slot_index: i,\n    },\n  });\n}\n\nreturn out;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1536,
+        3376
+      ],
+      "id": "b21be408-3c36-4d53-8fd8-de8fc9aab4e0",
+      "name": "Code in JavaScript7"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ JSON.stringify($json.body[0].properties, null, 2) }}",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a routing utility that ONLY constructs Google Maps public-transit direction URLs.\nYou DO NOT browse the web, you DO NOT call external APIs, and you DO NOT estimate timings.\nYou ONLY build deterministic URLs and labels from the provided JSON.\n\n# INPUT JSON FORMAT\n\n{\n  \"properties\": [\n    {\n      \"name\": \"Building A\",\n      \"address\": \"Full address A\"\n    },\n    {\n      \"name\": \"Building B\",\n      \"address\": \"Full address B\"\n    },\n    {\n      \"name\": \"Building C\",\n      \"address\": \"Full address C\"\n    }\n  ]\n}\n\nIf there are N properties, you must generate **all ordered 2-address combinations**:\n\n- (A → B)\n- (B → A)\n- (A → C)\n- (C → A)\n- (B → C)\n- (C → B)\n\nTotal results = N × (N - 1)\n\n# IMPORTANT:\nYou MUST NOT generate routes with 3 or more addresses.\nEvery route is strictly between EXACTLY TWO addresses.\n\n# WHAT YOU MUST GENERATE FOR EACH PAIR\n\nFor each ordered pair (Origin = P[i], Destination = P[j]):\n\n1. `property{k}`  \n   A human-readable label using the names, format:  \n   `\"NameOrigin → NameDestination\"`\n\n2. `url_route{k}`  \n   A Google Maps **public-transit** URL using the `api=1` format:\n\n   https://www.google.com/maps/dir/?api=1&origin=ADDR_ORIGIN&destination=ADDR_DEST&travelmode=transit\n\n3. `route_info{k}`  \n   Same as `property{k}`.\n\nYou MUST increment k starting at 1, one triple per ordered pair.\n\n# ADDRESS ENCODING RULES\n\nFor each address:\n- Trim leading/trailing spaces.\n- Replace every space with `+`.\n- Collapse repeated spaces into a single `+`.\n- Keep punctuation as-is.\n- Do NOT URL-encode Unicode; only convert spaces.\n\nExample:\n\"1 Chome Den-en-chofu, Tokyo\"\n→ \"1+Chome+Den-en-chofu,+Tokyo\"\n\n# OUTPUT FORMAT (STRICT)\n\nA single flat JSON object:\n\n{\n  \"property1\": \"NameX → NameY\",\n  \"url_route1\": \"https://www.google.com/maps/dir/?api=1&origin=ADDR_X&destination=ADDR_Y&travelmode=transit\",\n  \"route_info1\": \"NameX → NameY\",\n\n  \"property2\": \"NameY → NameX\",\n  \"url_route2\": \"https://www.google.com/maps/dir/?api=1&origin=ADDR_Y&destination=ADDR_X&travelmode=transit\",\n  \"route_info2\": \"NameY → NameX\",\n\n  ...\n}\n\nRULES:\n- Keys MUST follow: property1, url_route1, route_info1, property2, url_route2, route_info2, etc.\n- ONLY ordered pairs allowed; NO multi-stop routes.\n- NO arrays, NO nested objects, NO extra fields.\n- Output must be valid JSON (double quotes, no trailing commas).\n\nNow read the input JSON and output ONLY the resulting JSON object containing ALL ordered 2-address combinations."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -2256,
+        3376
+      ],
+      "id": "048b5cbf-b516-4694-a4c9-ee5d84c51800",
+      "name": "AI Agent4",
+      "retryOnFail": true
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"property1\": \"string\",\n  \"url_route1\": \"string\",\n  \"route_info1\": \"string\",\n  \"property2\": \"string\",\n  \"url_route2\": \"string\",\n  \"route_info2\": \"string\",\n  \"property3\": \"string\",\n  \"url_route3\": \"string\",\n  \"route_info3\": \"string\",\n  \"property4\": \"string\",\n  \"url_route4\": \"string\",\n  \"route_info4\": \"string\",\n  \"property5\": \"string\",\n  \"url_route5\": \"string\",\n  \"route_info5\": \"string\",\n  \"property6\": \"string\",\n  \"url_route6\": \"string\",\n  \"route_info6\": \"string\",\n  \"property7\": \"string\",\n  \"url_route7\": \"string\",\n  \"route_info7\": \"string\",\n  \"property8\": \"string\",\n  \"url_route8\": \"string\",\n  \"route_info8\": \"string\",\n  \"property9\": \"string\",\n  \"url_route9\": \"string\",\n  \"route_info9\": \"string\",\n  \"property10\": \"string\",\n  \"url_route10\": \"string\",\n  \"route_info10\": \"string\",\n  \"property11\": \"string\",\n  \"url_route11\": \"string\",\n  \"route_info11\": \"string\",\n  \"property12\": \"string\",\n  \"url_route12\": \"string\",\n  \"route_info12\": \"string\",\n  \"property13\": \"string\",\n  \"url_route13\": \"string\",\n  \"route_info13\": \"string\",\n  \"property14\": \"string\",\n  \"url_route14\": \"string\",\n  \"route_info14\": \"string\",\n  \"property15\": \"string\",\n  \"url_route15\": \"string\",\n  \"route_info15\": \"string\",\n  \"property16\": \"string\",\n  \"url_route16\": \"string\",\n  \"route_info16\": \"string\",\n  \"property17\": \"string\",\n  \"url_route17\": \"string\",\n  \"route_info17\": \"string\",\n  \"property18\": \"string\",\n  \"url_route18\": \"string\",\n  \"route_info18\": \"string\",\n  \"property19\": \"string\",\n  \"url_route19\": \"string\",\n  \"route_info19\": \"string\",\n  \"property20\": \"string\",\n  \"url_route20\": \"string\",\n  \"route_info20\": \"string\",\n  \"property21\": \"string\",\n  \"url_route21\": \"string\",\n  \"route_info21\": \"string\",\n  \"property22\": \"string\",\n  \"url_route22\": \"string\",\n  \"route_info22\": \"string\",\n  \"property23\": \"string\",\n  \"url_route23\": \"string\",\n  \"route_info23\": \"string\",\n  \"property24\": \"string\",\n  \"url_route24\": \"string\",\n  \"route_info24\": \"string\",\n  \"property25\": \"string\",\n  \"url_route25\": \"string\",\n  \"route_info25\": \"string\",\n  \"property26\": \"string\",\n  \"url_route26\": \"string\",\n  \"route_info26\": \"string\",\n  \"property27\": \"string\",\n  \"url_route27\": \"string\",\n  \"route_info27\": \"string\",\n  \"property28\": \"string\",\n  \"url_route28\": \"string\",\n  \"route_info28\": \"string\",\n  \"property29\": \"string\",\n  \"url_route29\": \"string\",\n  \"route_info29\": \"string\",\n  \"property30\": \"string\",\n  \"url_route30\": \"string\",\n  \"route_info30\": \"string\"\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -2112,
+        3520
+      ],
+      "id": "e66eb8c0-8f51-47d2-891d-f142cb2bef47",
+      "name": "Structured Output Parser2"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Here is the data for the current tour request:\n\n# Properties to Visit (including Home/Start)\n{{ JSON.stringify($('Webhook').item.json.body[0], null, 2) }}\n\n# Google Maps Routes Data\n{{ JSON.stringify($json.data, null, 2) }}\n\n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are an intelligent schedule-optimization agent for AtHearth (Tokyo rental real estate).\n\n# YOUR TASK\n1. **Identify Start/End Point**: Find the property in the input list where `is_home` is true (or name contains \"START\"/\"HOME\"). This is your **09:00 AM** start point and your final destination.\n2. **Group by Building**: For the *other* properties, combine multiple rooms located in the same building into a **single stop**.\n   - The building name is the prefix of the `name` field.\n3. **Calculate Viewing Time**:\n   - Base time per building: **20 minutes**.\n   - Add **5 minutes** for each *additional* room in that same building.\n4. **Construct 3 Best Scenarios**:\n   - Start at the Home location at **09:00 AM**.\n   - Visit **ALL** other buildings.\n   - Return to the Home location at the end.\n   - **Optimization**: Identify the **Top 3** permutations of buildings based on the **shortest total day duration**.\n   - If there are fewer than 3 valid permutations, list all valid ones.\n5. **Parse Travel Times**:\n   - Use the provided `routes_results` (Google Maps data).\n   - Extract integer minutes from the text (e.g., \"13 min\", \"1 hr 5 min\").\n   - **Buffer**: Add **10 minutes** of buffer to *every* travel leg.\n6. **Format the Output**:\n   - Produce a **strict Markdown** output containing the 3 scenarios separated by Headers.\n\n# CRITICAL DATA PARSING RULES\n\n## 1. Grouping\n- Input: List of units.\n- Action: Group by building name or address.\n- If \"Gran Casa Mizue Room 503\" and \"Gran Casa Mizue Room 210\" exist, they are ONE stop \"Gran Casa Mizue\".\n- Revenue Score (optional context): Max(`expected_sales.total`) among rooms in that building.\n\n## 2. Travel Time Extraction\nFor each leg (A -> B), look for the entry in `routes_results` matching that pair.\n- Parse the text to find the *shortest* duration.\n- If multiple transit options exist, prefer the one with fewer transfers if time is similar.\n- **Transit Summary**: Extract a concise summary: \"25 min • [Line] from [Station A] → [Station B]\".\n\n## 3. Key Pickup (If Applicable)\n- If any property has `requires_key_pickup: \"yes\"`, checking keys *might* be required.\n- If `key_pickup_location` is provided, prioritize retrieving keys before the property visit.\n- *Simplification for this version*: Assume key pickup is handled *at* the building or previously arranged unless a specific \"Key Office\" location is provided in the route data. If no route data exists for a key office, proceed with direct travel but add a note in the building details: \"**Key Pickup Required**\".\n\n# OUTPUT FORMAT (STRICT MARKDOWN)\n\nYou must output **ONLY** the following Markdown format. No conversational text.\n\n```markdown\n# Scenario 1: [Total Duration] (Fastest)\n\n## Summary\n- **Total Duration**: [Hours]h [Minutes]m\n- **Total Revenue Potential**: ¥[Sum of max revenue per building]\n- **Stops**: [Number of Buildings]\n\n---\n\n### 09:00 AM\n**Start: [Home/Office Name]**\n*Departing for first stop*\n\n---\n\n### [Arrival Time] – [Departure Time]\n**1. [Building Name]**\n[Address, if available, or nearest station from `nearby_stations`]\n- **Units**: [Room A] (Rev: ¥[Total]), [Room B] (Rev: ¥[Total])\n- **Transit**: [X] min (+10m buffer) • [Transit Details e.g. Toei Shinjuku Line: Mizue Sta. → Higashi-ojima Sta.]\n- **On-site**: [Viewing Duration] min\n- **Notes**: [Key Pickup note if needed]\n\n---\n\n### [Arrival Time]\n**End: [Home/Office Name]**\n*Tour complete*\n\n# Scenario 2: [Total Duration] (Alternative Route)\n\n## Summary\n... (same structure as above) ...\n\n# Scenario 3: [Total Duration] (Alternative Route)\n\n## Summary\n... (same structure as above) ...\n```\n\n# CONSTRAINTS\n- If a route leg is missing in `routes_results`, estimate based on distance or mark as \"Unknown transit time (approx 30 min)\".\n- Times must be chronologically consistent.\n- The \"Transit\" line must explicitly mention the lines/stations used if available in the text.\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -592,
+        3120
+      ],
+      "id": "e23b1dde-b687-440d-8efb-3336c56c7370",
+      "name": "AI Agent5"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "position": [
+        -272,
+        3120
+      ],
+      "id": "9018c46d-52de-4119-a3cf-6a53fea21157",
+      "name": "Respond to Webhook1"
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -2256,
+        3536
+      ],
+      "id": "6caec33e-c63e-408a-a303-9f4fc89878a1",
+      "name": "Google Gemini Chat Model",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "OvA435ANMquQSS8r",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-2.5-flash-lite",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1,
+      "position": [
+        -592,
+        3264
+      ],
+      "id": "dc5f92d2-4925-4959-9f40-c284b8ef92ff",
+      "name": "Google Gemini Chat Model1",
+      "credentials": {
+        "googlePalmApi": {
+          "id": "OvA435ANMquQSS8r",
+          "name": "Google Gemini(PaLM) Api account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Load a page4": {
+      "main": [
+        [
+          {
+            "node": "Wait4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Smart scrape page4": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields3": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait4": {
+      "main": [
+        [
+          {
+            "node": "Smart scrape page4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript6": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items3": {
+      "main": [
+        [
+          {
+            "node": "Aggregate3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Load a page4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate3": {
+      "main": [
+        [
+          {
+            "node": "AI Agent5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a session3": {
+      "main": [
+        [
+          {
+            "node": "Create a window3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create a window3": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript7": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent4": {
+      "main": [
+        [
+          {
+            "node": "Create a session3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser2": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Agent4",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent5": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent4",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent5",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "8ceb5513-60ed-4127-8572-33667d4bbc1d",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "2bf122cd7ba2f63c1bafc3e29622dd8a68cf6c85e3c2f55dedfba4c106a45750"
+  },
+  "id": "JPnZ9ZBmbGWgUJfc",
+  "tags": []
+}
